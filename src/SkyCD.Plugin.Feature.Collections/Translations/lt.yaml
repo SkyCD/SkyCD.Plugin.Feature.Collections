@@ -1,0 +1,24 @@
+collections:
+  manage: Tvarkyti rinkinius
+  collections: Rinkiniai
+  members: Elementai
+  create: Naujas rinkinys
+  rename: Pervadinti
+  delete: Ištrinti rinkinį
+  assign: Priskirti arba šalinti rinkinio elementus
+  add_selected: Pridėti pasirinktus elementus
+  remove_selected: Pašalinti pasirinktus elementus
+  remove_member: Pašalinti elementą
+  navigate: Atverti rezultatą
+  close: Uždaryti
+  filter: Filtruoti elementus
+  unavailable: Katalogas nepasiekiamas.
+  members_count: 'Rinkinio {1} elementai: {0}.'
+  delete_confirm: 'Ištrinti rinkinį {0}? Katalogo elementai bus išsaugoti.'
+  cancel: Atšaukti
+  ok: Gerai
+  prune: Pašalinti trūkstamus elementus
+  missing_count: '{0} elementų rinkinyje {1}, {2} trūksta.'
+  name: Rinkinio pavadinimas
+  name_required: Įveskite rinkinio pavadinimą.
+  edit: Redaguoti rinkinį

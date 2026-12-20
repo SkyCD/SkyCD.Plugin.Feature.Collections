@@ -1,0 +1,58 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SkyCD.Plugin.Feature.Collections.Views"
+        xmlns:models="using:SkyCD.Plugin.Feature.Collections.Models"
+        xmlns:sdk="clr-namespace:SkyCD.SDK.Models;assembly=SkyCD.SDK"
+        x:Class="SkyCD.Plugin.Feature.Collections.Views.CollectionsWindow"
+        x:DataType="vm:CollectionsDialogViewModel"
+        Title="{Binding Title}" Width="800" Height="590" MinWidth="640" MinHeight="480"
+        Classes="compact" WindowStartupLocation="CenterOwner">
+    <Grid Margin="{DynamicResource SkyWindowPadding}" ColumnDefinitions="2*,3*" RowDefinitions="Auto,*,Auto"
+          ColumnSpacing="{DynamicResource SkySpaceLg}" RowSpacing="{DynamicResource SkySpaceSm}">
+        <TextBlock Text="{Binding CollectionsLabel}" Classes="h2" />
+        <TextBlock Grid.Column="1" Text="{Binding MembersLabel}" Classes="h2" />
+        <Grid Grid.Row="1" RowDefinitions="*,Auto,Auto,Auto" RowSpacing="{DynamicResource SkySpaceSm}">
+            <ListBox ItemsSource="{Binding Collections}" SelectedItem="{Binding SelectedCollection}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:CollectionDefinition">
+                        <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SkySpaceSm}">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SkySpaceSm}">
+                <TextBox Text="{Binding Name}" PlaceholderText="{Binding NameLabel}" />
+                <Button Grid.Column="1" Content="{Binding CreateLabel}" Command="{Binding CreateCommand}" Classes="text-action" />
+            </Grid>
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SkySpaceSm}" IsEnabled="{Binding HasCollection}">
+                <TextBox Text="{Binding RenameTo}" PlaceholderText="{Binding RenameLabel}" />
+                <Button Grid.Column="1" Content="{Binding RenameLabel}" Command="{Binding RenameCommand}" Classes="text-action" />
+            </Grid>
+            <Button Grid.Row="3" Content="{Binding DeleteLabel}" Command="{Binding DeleteCommand}" IsEnabled="{Binding HasCollection}" Classes="text-action" HorizontalAlignment="Right" />
+        </Grid>
+        <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="{DynamicResource SkySpaceSm}">
+            <TextBox Text="{Binding Filter}" PlaceholderText="{Binding FilterLabel}" />
+            <ListBox Grid.Row="1" ItemsSource="{Binding Members}" SelectedItem="{Binding SelectedMember}" DoubleTapped="OnMemberDoubleTapped">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="sdk:CatalogItem">
+                        <StackPanel Spacing="{DynamicResource SkySpaceXxs}">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Path}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <WrapPanel Grid.Row="2" HorizontalAlignment="Right" ItemSpacing="{DynamicResource SkySpaceSm}" LineSpacing="{DynamicResource SkySpaceSm}">
+                <Button Classes="text-action" Content="{Binding AddLabel}" Command="{Binding AddSelectedCommand}" IsEnabled="{Binding CanAssign}" />
+                <Button Classes="text-action" Content="{Binding RemoveSelectedLabel}" Command="{Binding RemoveSelectedCommand}" IsEnabled="{Binding CanAssign}" />
+                <Button Classes="text-action" Content="{Binding RemoveLabel}" Command="{Binding RemoveMemberCommand}" IsVisible="{Binding IsStatic}" IsEnabled="{Binding HasMember}" />
+                <Button Classes="text-action" Content="{Binding PruneLabel}" Command="{Binding PruneCommand}" IsVisible="{Binding HasMissingMembers}" />
+                <Button Classes="text-action" Content="{Binding NavigateLabel}" Command="{Binding NavigateCommand}" IsEnabled="{Binding HasMember}" />
+            </WrapPanel>
+            <Button Grid.Row="3" Classes="text-action" Content="{Binding EditLabel}" Command="{Binding EditCommand}" IsVisible="{Binding CanEdit}" HorizontalAlignment="Right" />
+        </Grid>
+        <TextBlock Grid.Row="2" Text="{Binding StatusText}" TextWrapping="Wrap" />
+        <Button Grid.Row="2" Grid.Column="1" Classes="text-action" Content="{Binding CloseLabel}" Command="{Binding CloseCommand}" HorizontalAlignment="Right" />
+    </Grid>
+</Window>

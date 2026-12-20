@@ -1,0 +1,24 @@
+collections:
+  manage: Manage collections
+  collections: Collections
+  members: Members
+  create: New collection
+  rename: Rename
+  delete: Delete collection
+  assign: Assign or remove collection members
+  add_selected: Add selected entries
+  remove_selected: Remove selected entries
+  remove_member: Remove member
+  navigate: Open result
+  close: Close
+  filter: Filter members
+  unavailable: The catalog is unavailable.
+  members_count: 'Entries in {1}: {0}.'
+  delete_confirm: 'Delete collection {0}? Catalog entries will be retained.'
+  cancel: Cancel
+  ok: OK
+  prune: Remove missing entries
+  missing_count: '{0} entries in {1}, {2} missing.'
+  name: Collection name
+  name_required: Enter a collection name.
+  edit: Edit collection

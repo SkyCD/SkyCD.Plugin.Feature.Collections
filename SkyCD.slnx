@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/SkyCD.Plugin.Feature.Collections/SkyCD.Plugin.Feature.Collections.csproj" />
+  <Project Path="tests/SkyCD.Plugin.Feature.Collections.Tests/SkyCD.Plugin.Feature.Collections.Tests.csproj" />
+</Solution>
