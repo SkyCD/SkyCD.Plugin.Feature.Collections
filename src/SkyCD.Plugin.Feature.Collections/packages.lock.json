@@ -19,12 +19,6 @@
         "resolved": "8.4.2",
         "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
       },
-      "SkyCD.Plugin.Feature.AdvancedSearch": {
-        "type": "Direct",
-        "requested": "[0.2.0, 0.2.0]",
-        "resolved": "0.2.0",
-        "contentHash": "TJG5w0PXgE7e0lunk12XP8S7edT9u3Av0kUs4ljpF+2SqK4JM0ixwtJgVZNWEm2XqX33TJ8aBq5lkH8WAUfOcQ=="
-      },
       "SkyCD.SDK": {
         "type": "Direct",
         "requested": "[3.0.0-alpha.117, 3.0.0-alpha.117]",

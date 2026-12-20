@@ -52,12 +52,6 @@
           "Microsoft.TestPlatform.TestHost": "18.11.0"
         }
       },
-      "SkyCD.Plugin.Feature.AdvancedSearch": {
-        "type": "Direct",
-        "requested": "[0.2.0, 0.2.0]",
-        "resolved": "0.2.0",
-        "contentHash": "TJG5w0PXgE7e0lunk12XP8S7edT9u3Av0kUs4ljpF+2SqK4JM0ixwtJgVZNWEm2XqX33TJ8aBq5lkH8WAUfOcQ=="
-      },
       "SkyCD.SDK": {
         "type": "Direct",
         "requested": "[3.0.0-alpha.117, 3.0.0-alpha.117]",
@@ -557,10 +551,7 @@
         "contentHash": "XE8a+11nZg0LRaf+RGABEWaHIf8yGd5w8v/Ra1iWxMBmAVzwuKbW7G21mS0U7w7sh1lYcgckInWGgnz4qyET8A=="
       },
       "skycd.plugin.feature.collections": {
-        "type": "Project",
-        "dependencies": {
-          "SkyCD.Plugin.Feature.AdvancedSearch": "[0.2.0, 0.2.0]"
-        }
+        "type": "Project"
       }
     }
   }

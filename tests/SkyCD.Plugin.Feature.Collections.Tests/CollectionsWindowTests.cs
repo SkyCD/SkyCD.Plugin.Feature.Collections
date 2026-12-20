@@ -13,10 +13,9 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SkyCD.Plugin.Feature.Collections.Models;
+using SkyCD.Plugin.Feature.Collections.Capabilities;
 using SkyCD.Plugin.Feature.Collections.Views;
 using SkyCD.SDK.Capabilities.AutoTranslation;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Configuration;
 using SkyCD.SDK.Collections;
 using SkyCD.SDK.Localization;
 using SkyCD.SDK.Models;
@@ -38,11 +37,11 @@ public sealed class CollectionsWindowTests
         LocalizationService.Current.SetCulture(CultureInfo.GetCultureInfo(language));
         var token = TestContext.Current.CancellationToken;
         using var catalog = new InMemoryCatalogRepository([new("photo", "Lake photo.jpg", CatalogItemKind.File) { Path = "/Pictures/Lake photo.jpg" }]);
-        var store = new CollectionStore(catalog, new TestSearchService());
-        var favorite = await store.CreateAsync("Favorites", null, token);
-        await store.CreateAsync("Family photos", null, token);
+        var store = new CollectionStore(catalog);
+        var favorite = Assert.IsType<CollectionDefinition>(await store.CreateAsync("Favorites", token));
+        await store.CreateAsync("Family photos", token);
         await store.SetMembershipAsync(favorite.Id, ["photo"], true, token);
-        var model = new CollectionsDialogViewModel(store, new Catalogs(catalog), new UserInterface(), new Translations(), ["photo"], token);
+        var model = new CollectionsDialogViewModel(store, new Catalogs(catalog), new Translations(), "Collections", ["photo"], token);
         await model.InitializeAsync(favorite.Id);
         var window = new CollectionsWindow { DataContext = model, Width = 640, Height = 480 };
         window.Show();
@@ -59,29 +58,38 @@ public sealed class CollectionsWindowTests
     }
 
     [AvaloniaFact]
-    public async Task DynamicCollectionsUseProviderQueryEditor()
+    public async Task ReusableManagerUsesProviderDefinedEditAndMembershipRules()
     {
-        var token = TestContext.Current.CancellationToken;
-        using var catalog = new InMemoryCatalogRepository([new("photo", "Lake photo.jpg", CatalogItemKind.File)]);
-        var service = new TestSearchService
+        using var catalog = new InMemoryCatalogRepository();
+        var store = new ExternalStore();
+        var model = new CollectionsDialogViewModel(store, new Catalogs(catalog), new Translations(),
+            "Provider collections", [], TestContext.Current.CancellationToken)
+        { Name = "Saved search" };
+        await model.CreateCommand.ExecuteAsync(null);
+        Assert.True(model.CanEdit);
+        Assert.False(model.IsStatic);
+        await model.EditCommand.ExecuteAsync(null);
+        Assert.True(store.Edited);
+    }
+
+    private sealed class ExternalStore : ICollectionStore
+    {
+        private readonly List<CollectionDefinition> definitions = [];
+        public IReadOnlyList<CollectionDefinition> Definitions => definitions;
+        public bool SupportsManualMembership => false;
+        public bool CanEditDefinition => true;
+        public bool Edited { get; private set; }
+        public Task<CollectionDefinition?> CreateAsync(string name, CancellationToken cancellationToken)
         {
-            EditedQuery = new SkyCD.Plugin.Feature.AdvancedSearch.Models.AdvancedCatalogQuery()
-        };
-        var store = new CollectionStore(catalog, service);
-        var model = new CollectionsDialogViewModel(store, new Catalogs(catalog), new UserInterface(), new Translations(), [], token)
-        {
-            Name = "Saved search"
-        };
-        await model.CreateSearchCommand.ExecuteAsync(null);
-        Assert.True(Assert.Single(store.Definitions).IsDynamic);
-        Assert.True(model.IsDynamic);
-        var window = new CollectionsWindow { DataContext = model, Width = 640, Height = 480 };
-        window.Show();
-        Dispatcher.UIThread.RunJobs();
-        Assert.All(window.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible && button.Classes.Contains("text-action")), button => Assert.True(button.Bounds.Width >= 90));
-        using var frame = window.CaptureRenderedFrame();
-        Assert.NotNull(frame);
-        window.Close();
+            var definition = new CollectionDefinition("external", name, []);
+            definitions.Add(definition);
+            return Task.FromResult<CollectionDefinition?>(definition);
+        }
+        public Task EditAsync(string id, CancellationToken cancellationToken) { Edited = true; return Task.CompletedTask; }
+        public Task RenameAsync(string id, string name, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task DeleteAsync(string id, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task<IReadOnlyList<CatalogItem>> ResolveAsync(CollectionDefinition definition, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<CatalogItem>>([]);
     }
 
     private sealed class Translations : ITranslationService
@@ -93,14 +101,6 @@ public sealed class CollectionsWindowTests
         public void RegisterCatalog(EmbeddedTranslationCatalog _) { }
         public IReadOnlyList<ConfiguredAutomaticTranslator> ConfiguredAutomaticTranslators => [];
         public Task<string> DoAutomaticTranslatationAsync(string serviceId, string text, string? langFrom, string langTo, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-    }
-
-    private sealed class UserInterface : IUserInterfaceService
-    {
-        public IReadOnlyList<IDetailsColumn> AvailableDetailsColumns => [];
-        public IReadOnlyDictionary<string, IPluginConfigurationPage> AvailableConfigurationPages => new Dictionary<string, IPluginConfigurationPage>();
-        public IDisposable ShowStatusMessage(string text) => throw new NotSupportedException();
-        public IStatusBarProgress ShowStatusProgressBar(double? maximum = null, string? text = null) => throw new NotSupportedException();
     }
 
     private sealed class Catalogs(ICatalog catalog) : ICatalogCollection

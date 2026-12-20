@@ -8,8 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Threading;
 using SkyCD.Plugin.Feature.Collections.Models;
-using SkyCD.Plugin.Feature.AdvancedSearch.Capabilities;
-using SkyCD.SDK.Capabilities.Provisioning;
+using SkyCD.Plugin.Feature.Collections.Capabilities;
 using SkyCD.Plugin.Feature.Collections.Views;
 using SkyCD.SDK.Capabilities.Catalog;
 using SkyCD.SDK.Capabilities.Menu;
@@ -21,22 +20,17 @@ using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.Collections;
 
-public sealed class CollectionsPlugin : IMenuPluginCapability, IModalPluginCapability, ICatalogPropertyModelProvider, IProvidesToolbar
+public sealed class CollectionsPlugin : IMenuPluginCapability, IModalPluginCapability, ICatalogPropertyModelProvider, IProvidesToolbar, ICollectionManagementCapability
 {
     private const string Manage = "skycd.collections.manage";
-    private const string SaveSearch = "skycd.collections.save-search";
     private const string Assign = "skycd.collections.assign";
     private readonly ICatalogCollection catalogs;
-    private readonly IUserInterfaceService userInterface;
     private readonly ITranslationService text;
-    private readonly IPluginServiceContainer services;
 
-    public CollectionsPlugin(ICatalogCollection catalogs, IUserInterfaceService userInterface, ITranslationService text, IPluginServiceContainer services)
+    public CollectionsPlugin(ICatalogCollection catalogs, ITranslationService text)
     {
         this.catalogs = catalogs;
-        this.userInterface = userInterface;
         this.text = text;
-        this.services = services;
         text.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(CollectionsPlugin).Assembly, "SkyCD.Plugin.Feature.Collections.Translations."));
     }
 
@@ -45,17 +39,15 @@ public sealed class CollectionsPlugin : IMenuPluginCapability, IModalPluginCapab
     public IDictionary<string, Type> CatalogPropertyModels => new Dictionary<string, Type> { [CollectionStore.PropertyKey] = typeof(CollectionCatalogData) };
     public IReadOnlyCollection<MenuContribution> MenuContributions =>
     [
-        new(Manage, text.Get("collections.manage"), "Tools"),
-        new(SaveSearch, text.Get("collections.save_search"), "Tools", RequiresWritableFormat: true) { CanExecute = context => context.HasCatalogEntries }
+        new(Manage, text.Get("collections.manage"), "Tools")
     ];
     public IReadOnlyCollection<MenuContribution> ContextMenuContributions =>
     [
         new(Assign, text.Get("collections.assign"), text.Get("collections.collections"), RequiresWritableFormat: true) { CanExecute = context => context.Selection.Count > 0 },
-        new(Manage, text.Get("collections.manage"), text.Get("collections.collections")),
-        new(SaveSearch, text.Get("collections.save_search"), text.Get("collections.collections"), RequiresWritableFormat: true)
+        new(Manage, text.Get("collections.manage"), text.Get("collections.collections"))
     ];
     public IReadOnlyList<ToolbarContribution> Toolbars =>
-        [new("skycd.collections", text.Get("collections.collections"), 65, [new(Manage, "ToolbarIcon.Collections"), new(SaveSearch, "ToolbarIcon.SaveSearchAsCollection")])];
+        [new("skycd.collections", text.Get("collections.collections"), 65, [new(Manage, "ToolbarIcon.Collections")])];
 
     private static Window? Owner => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
 
@@ -64,7 +56,7 @@ public sealed class CollectionsPlugin : IMenuPluginCapability, IModalPluginCapab
         {
             if (Owner is not { } owner) return new ModalOpenResult { Success = false, Error = text.Get("collections.unavailable") };
             using var catalog = catalogs.Active;
-            await ShowWindowAsync(owner, new CollectionStore(catalog, GetSearchService()), [], null, cancellationToken);
+            await ShowWindowAsync(owner, new CollectionStore(catalog), text.Get("collections.manage"), [], null, cancellationToken);
             return new ModalOpenResult { Success = true };
         });
 
@@ -74,30 +66,23 @@ public sealed class CollectionsPlugin : IMenuPluginCapability, IModalPluginCapab
         {
             if (Owner is not { } owner) return;
             using var catalog = catalogs.Active;
-            var store = new CollectionStore(catalog, GetSearchService());
-            string? selectedId = null;
-            if (commandId == SaveSearch)
-            {
-                var query = QuickFindContext.Read(context.Properties);
-                if (query is null)
-                {
-                    if (context.HostApi is { } hostApi) await hostApi.NotifyAsync(text.Get("collections.no_search"), cancellationToken);
-                    return;
-                }
-                var name = text.Format("collections.search_name", context.Properties!["QuickFindQuery"]);
-                selectedId = (await store.FindOrCreateSearchAsync(name, query, cancellationToken)).Id;
-            }
-            await ShowWindowAsync(owner, store, context.Selection.Select(item => item.Id).ToArray(), selectedId, cancellationToken);
+            await ShowWindowAsync(owner, new CollectionStore(catalog), text.Get("collections.manage"),
+                context.Selection.Select(item => item.Id).ToArray(), null, cancellationToken);
         });
     }
 
-    private ISavedCatalogSearchCapability GetSearchService() => services.GetService<ISavedCatalogSearchCapability>()
-        ?? throw new InvalidOperationException("The Advanced Search plugin is unavailable.");
+    public Task OpenManagerAsync(ICollectionStore store, string title, IReadOnlyList<string> selection, string? selectedId, CancellationToken cancellationToken) =>
+        Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop ||
+                (desktop.Windows.FirstOrDefault(window => window.IsActive) ?? desktop.MainWindow) is not { } owner) return;
+            await ShowWindowAsync(owner, store, title, selection, selectedId, cancellationToken);
+        });
 
-    private async Task ShowWindowAsync(Window owner, CollectionStore store, IReadOnlyList<string> selection, string? selectedId, CancellationToken token)
+    private async Task ShowWindowAsync(Window owner, ICollectionStore store, string title, IReadOnlyList<string> selection, string? selectedId, CancellationToken token)
     {
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(token);
-        var model = new CollectionsDialogViewModel(store, catalogs, userInterface, text, selection, lifetime.Token);
+        var model = new CollectionsDialogViewModel(store, catalogs, text, title, selection, lifetime.Token);
         var window = new CollectionsWindow { DataContext = model };
         model.ConfirmDelete = collection => new ConfirmWindow
         {

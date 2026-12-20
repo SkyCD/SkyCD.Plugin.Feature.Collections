@@ -11,13 +11,12 @@
           ColumnSpacing="{DynamicResource SkySpaceLg}" RowSpacing="{DynamicResource SkySpaceSm}">
         <TextBlock Text="{Binding CollectionsLabel}" Classes="h2" />
         <TextBlock Grid.Column="1" Text="{Binding MembersLabel}" Classes="h2" />
-        <Grid Grid.Row="1" RowDefinitions="*,Auto,Auto,Auto,Auto" RowSpacing="{DynamicResource SkySpaceSm}">
+        <Grid Grid.Row="1" RowDefinitions="*,Auto,Auto,Auto" RowSpacing="{DynamicResource SkySpaceSm}">
             <ListBox ItemsSource="{Binding Collections}" SelectedItem="{Binding SelectedCollection}">
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="models:CollectionDefinition">
                         <StackPanel Orientation="Horizontal" Spacing="{DynamicResource SkySpaceSm}">
                             <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="↻" IsVisible="{Binding IsDynamic}" />
                         </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
@@ -26,12 +25,11 @@
                 <TextBox Text="{Binding Name}" PlaceholderText="{Binding NameLabel}" />
                 <Button Grid.Column="1" Content="{Binding CreateLabel}" Command="{Binding CreateCommand}" Classes="text-action" />
             </Grid>
-            <Button Grid.Row="2" Content="{Binding NewSearchLabel}" Command="{Binding CreateSearchCommand}" Classes="text-action" HorizontalAlignment="Right" />
-            <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SkySpaceSm}" IsEnabled="{Binding HasCollection}">
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource SkySpaceSm}" IsEnabled="{Binding HasCollection}">
                 <TextBox Text="{Binding RenameTo}" PlaceholderText="{Binding RenameLabel}" />
                 <Button Grid.Column="1" Content="{Binding RenameLabel}" Command="{Binding RenameCommand}" Classes="text-action" />
             </Grid>
-            <Button Grid.Row="4" Content="{Binding DeleteLabel}" Command="{Binding DeleteCommand}" IsEnabled="{Binding HasCollection}" Classes="text-action" HorizontalAlignment="Right" />
+            <Button Grid.Row="3" Content="{Binding DeleteLabel}" Command="{Binding DeleteCommand}" IsEnabled="{Binding HasCollection}" Classes="text-action" HorizontalAlignment="Right" />
         </Grid>
         <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="{DynamicResource SkySpaceSm}">
             <TextBox Text="{Binding Filter}" PlaceholderText="{Binding FilterLabel}" />
@@ -52,7 +50,7 @@
                 <Button Classes="text-action" Content="{Binding PruneLabel}" Command="{Binding PruneCommand}" IsVisible="{Binding HasMissingMembers}" />
                 <Button Classes="text-action" Content="{Binding NavigateLabel}" Command="{Binding NavigateCommand}" IsEnabled="{Binding HasMember}" />
             </WrapPanel>
-            <Button Grid.Row="3" Classes="text-action" Content="{Binding UpdateQueryLabel}" Command="{Binding UpdateQueryCommand}" IsVisible="{Binding IsDynamic}" HorizontalAlignment="Right" />
+            <Button Grid.Row="3" Classes="text-action" Content="{Binding EditLabel}" Command="{Binding EditCommand}" IsVisible="{Binding CanEdit}" HorizontalAlignment="Right" />
         </Grid>
         <TextBlock Grid.Row="2" Text="{Binding StatusText}" TextWrapping="Wrap" />
         <Button Grid.Row="2" Grid.Column="1" Classes="text-action" Content="{Binding CloseLabel}" Command="{Binding CloseCommand}" HorizontalAlignment="Right" />

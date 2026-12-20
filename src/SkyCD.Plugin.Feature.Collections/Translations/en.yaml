@@ -12,20 +12,13 @@ collections:
   navigate: Open result
   close: Close
   filter: Filter members
-  saved_query: Saved query (JSON)
-  update_query: Update query
-  save_search: Save search as collection
-  search_name: 'Search: {0}'
-  no_search: Enter a Quick Find search first.
   unavailable: The catalog is unavailable.
   members_count: 'Entries in {1}: {0}.'
   delete_confirm: 'Delete collection {0}? Catalog entries will be retained.'
   cancel: Cancel
   ok: OK
   prune: Remove missing entries
-  new_search: New saved search
-  search_term: Search term
   missing_count: '{0} entries in {1}, {2} missing.'
   name: Collection name
   name_required: Enter a collection name.
-  edit_query: Edit saved search
+  edit: Edit collection

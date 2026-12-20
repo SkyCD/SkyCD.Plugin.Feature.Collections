@@ -6,17 +6,18 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SkyCD.Plugin.Feature.Collections.Models;
+using SkyCD.Plugin.Feature.Collections.Capabilities;
 using SkyCD.SDK.Collections;
 using SkyCD.SDK.Models;
 using SkyCD.SDK.Services;
 
 namespace SkyCD.Plugin.Feature.Collections.Views;
 
-internal sealed partial class CollectionsDialogViewModel(CollectionStore store, ICatalogCollection catalogs,
-    IUserInterfaceService userInterface, ITranslationService text, IReadOnlyList<string> selectedIds,
+internal sealed partial class CollectionsDialogViewModel(ICollectionStore store, ICatalogCollection catalogs,
+    ITranslationService text, string title, IReadOnlyList<string> selectedIds,
     CancellationToken token) : ObservableObject
 {
-    public string Title => text.Get("collections.manage");
+    public string Title => title;
     public string CollectionsLabel => text.Get("collections.collections");
     public string MembersLabel => text.Get("collections.members");
     public string CreateLabel => text.Get("collections.create");
@@ -29,8 +30,7 @@ internal sealed partial class CollectionsDialogViewModel(CollectionStore store, 
     public string CloseLabel => text.Get("collections.close");
     public string FilterLabel => text.Get("collections.filter");
     public string PruneLabel => text.Get("collections.prune");
-    public string NewSearchLabel => text.Get("collections.new_search");
-    public string UpdateQueryLabel => text.Get("collections.edit_query");
+    public string EditLabel => text.Get("collections.edit");
     public string NameLabel => text.Get("collections.name");
 
     public event EventHandler? CloseRequested;
@@ -44,7 +44,7 @@ internal sealed partial class CollectionsDialogViewModel(CollectionStore store, 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCollection))]
     [NotifyPropertyChangedFor(nameof(IsStatic))]
-    [NotifyPropertyChangedFor(nameof(IsDynamic))]
+    [NotifyPropertyChangedFor(nameof(CanEdit))]
     [NotifyPropertyChangedFor(nameof(CanAssign))]
     private CollectionDefinition? selectedCollection;
     [ObservableProperty] private IReadOnlyList<CatalogItem> members = [];
@@ -58,8 +58,8 @@ internal sealed partial class CollectionsDialogViewModel(CollectionStore store, 
     [ObservableProperty] private bool isBusy;
 
     public bool HasCollection => SelectedCollection is not null;
-    public bool IsStatic => SelectedCollection is { IsDynamic: false };
-    public bool IsDynamic => SelectedCollection is { IsDynamic: true };
+    public bool IsStatic => HasCollection && store.SupportsManualMembership;
+    public bool CanEdit => HasCollection && store.CanEditDefinition;
     public bool HasMember => SelectedMember is not null;
     public bool HasMissingMembers => MissingMembers > 0;
     public bool CanAssign => IsStatic && selectedIds.Count > 0;
@@ -100,11 +100,11 @@ internal sealed partial class CollectionsDialogViewModel(CollectionStore store, 
         IsRefreshing = true;
         try
         {
-            var results = await store.ResolveAsync(current, userInterface.AvailableDetailsColumns, token);
+            var results = await store.ResolveAsync(current, token);
             if (version != refreshVersion || closed) return;
             allMembers = results;
             ApplyFilter();
-            MissingMembers = current.IsDynamic ? 0 : Math.Max(0, current.EntryIds.Count - results.Count);
+            MissingMembers = !store.SupportsManualMembership ? 0 : Math.Max(0, current.EntryIds.Count - results.Count);
             StatusText = MissingMembers == 0 ? text.Format("collections.members_count", results.Count, current.Name)
                 : text.Format("collections.missing_count", results.Count, current.Name, MissingMembers);
         }
@@ -143,31 +143,14 @@ internal sealed partial class CollectionsDialogViewModel(CollectionStore store, 
     [RelayCommand]
     private Task CreateAsync() => MutateAsync(async () =>
     {
-        var created = await store.CreateAsync(Name, null, token);
+        var created = await store.CreateAsync(Name, token);
+        if (created is null) return;
         Name = string.Empty;
         ReloadDefinitions(created.Id);
     });
 
     [RelayCommand]
-    private Task CreateSearchAsync()
-    {
-        if (string.IsNullOrWhiteSpace(Name))
-        {
-            StatusText = text.Get("collections.name_required");
-            return Task.CompletedTask;
-        }
-        return MutateAsync(async () =>
-        {
-            var query = await store.EditQueryAsync(null, token);
-            if (query is null) return;
-            var created = await store.CreateAsync(Name, query, token);
-            Name = string.Empty;
-            ReloadDefinitions(created.Id);
-        });
-    }
-
-    [RelayCommand]
-    private Task PruneAsync() => SelectedCollection is { IsDynamic: false } current
+    private Task PruneAsync() => IsStatic && SelectedCollection is { } current
         ? MutateAsync(() => store.PruneMissingAsync(current.Id, token)) : Task.CompletedTask;
 
     [RelayCommand]
@@ -181,24 +164,20 @@ internal sealed partial class CollectionsDialogViewModel(CollectionStore store, 
     }) : Task.CompletedTask;
 
     [RelayCommand]
-    private Task AddSelectedAsync() => SelectedCollection is { IsDynamic: false } current
+    private Task AddSelectedAsync() => IsStatic && SelectedCollection is { } current
         ? MutateAsync(() => store.SetMembershipAsync(current.Id, selectedIds, true, token)) : Task.CompletedTask;
 
     [RelayCommand]
-    private Task RemoveSelectedAsync() => SelectedCollection is { IsDynamic: false } current
+    private Task RemoveSelectedAsync() => IsStatic && SelectedCollection is { } current
         ? MutateAsync(() => store.SetMembershipAsync(current.Id, selectedIds, false, token)) : Task.CompletedTask;
 
     [RelayCommand]
-    private Task RemoveMemberAsync() => SelectedCollection is { IsDynamic: false } current && SelectedMember is { } member
+    private Task RemoveMemberAsync() => IsStatic && SelectedCollection is { } current && SelectedMember is { } member
         ? MutateAsync(() => store.SetMembershipAsync(current.Id, [member.Id], false, token)) : Task.CompletedTask;
 
     [RelayCommand]
-    private Task UpdateQueryAsync() => SelectedCollection is { IsDynamic: true } current
-        ? MutateAsync(async () =>
-        {
-            var query = await store.EditQueryAsync(current.SavedQueryJson, token);
-            if (query is not null) await store.UpdateQueryAsync(current.Id, query, token);
-        }) : Task.CompletedTask;
+    private Task EditAsync() => CanEdit && SelectedCollection is { } current
+        ? MutateAsync(() => store.EditAsync(current.Id, token)) : Task.CompletedTask;
 
     [RelayCommand]
     private async Task NavigateAsync()
