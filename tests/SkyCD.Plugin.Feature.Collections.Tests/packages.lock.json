@@ -56,7 +56,7 @@
         "type": "Direct",
         "requested": "[0.2.0, 0.2.0]",
         "resolved": "0.2.0",
-        "contentHash": "pebhXP7ROM5MOoDrSTsSI4J+T3W7Vb15anmO/YARhjZa4SzTTqkGbh7W+NWIn5AwblWt6ugM+tNNEktO2pos4A=="
+        "contentHash": "TJG5w0PXgE7e0lunk12XP8S7edT9u3Av0kUs4ljpF+2SqK4JM0ixwtJgVZNWEm2XqX33TJ8aBq5lkH8WAUfOcQ=="
       },
       "SkyCD.SDK": {
         "type": "Direct",
