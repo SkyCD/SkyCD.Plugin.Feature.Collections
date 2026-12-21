@@ -57,8 +57,9 @@ public sealed class CollectionsPlugin : IMenuPluginCapability, IModalPluginCapab
             Run = (active, selection, token) => ExecuteAsync(id, active, selection, token)
         };
 
-    public IReadOnlyList<ToolbarContribution> Toolbars =>
-        [new("skycd.collections", text.Get("collections.collections"), 65, [new(Manage, "ToolbarIcon.Collections")])];
+    public IReadOnlyList<IToolbar> Toolbars =>
+        [new PluginToolbar("skycd.collections", text.Get("collections.collections"), 65,
+            [CreateItem(Manage, text.Get("collections.manage"), needsWritable: false) with { Icon = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><path fill=\"#5487ac\" fill-rule=\"evenodd\" d=\"M0.5,4.5 L11.5,4.5 L11.5,15.5 L0.5,15.5 Z M4.5,0.5 L15.5,0.5 L15.5,11.5 L4.5,11.5 Z\"/></svg>"u8.ToArray() }])];
 
     private static Window? Owner => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
 
