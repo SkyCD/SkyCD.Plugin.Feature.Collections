@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities;
+using SkyCD.SDK.Plugins;
 
 namespace SkyCD.Plugin.Feature.Collections.Capabilities;
 
