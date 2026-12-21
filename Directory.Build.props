@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <SkyCdSdkVersion>3.0.0-alpha.120</SkyCdSdkVersion>
+    <SkyCdSdkVersion>3.0.0-alpha.121</SkyCdSdkVersion>
     <SkyCdUiComponentsVersion>0.2.1</SkyCdUiComponentsVersion>
   </PropertyGroup>
 </Project>

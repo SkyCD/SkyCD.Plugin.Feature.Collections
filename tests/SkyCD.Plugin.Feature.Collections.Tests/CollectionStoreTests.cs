@@ -4,7 +4,7 @@ using SkyCD.SDK.Attributes;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.Collections.Models;
 using SkyCD.Plugin.Feature.Collections.Exceptions;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog.Items;
 using SkyCD.Testing;
 using Xunit;
 

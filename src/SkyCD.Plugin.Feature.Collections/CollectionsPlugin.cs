@@ -1,4 +1,5 @@
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,17 +12,16 @@ using Avalonia.Threading;
 using SkyCD.Plugin.Feature.Collections.Models;
 using SkyCD.Plugin.Feature.Collections.Capabilities;
 using SkyCD.Plugin.Feature.Collections.Views;
-using SkyCD.SDK.Capabilities.Catalog;
-using SkyCD.SDK.Capabilities.Menu;
-using SkyCD.SDK.Capabilities.Modal;
-using SkyCD.SDK.Capabilities.Toolbars;
-using SkyCD.SDK.Collections;
+using SkyCD.SDK.Database.Catalog.Properties;
+using SkyCD.SDK.UI.Menu;
+using SkyCD.SDK.UI.Modal;
+using SkyCD.SDK.UI.Toolbars;
 using SkyCD.SDK.Localization;
-using SkyCD.SDK.Services;
+using SkyCD.SDK.FileFormats;
 
 namespace SkyCD.Plugin.Feature.Collections;
 
-public sealed class CollectionsPlugin : IMenuPluginCapability, IModalPluginCapability, ICatalogPropertyModelProvider, IProvidesToolbar, ICollectionManagementCapability
+public sealed class CollectionsPlugin : IMenuPluginCapability, IModalPluginCapability, ICatalogPropertyModelProviderCapability, IToolbarCapability, ICollectionManagementCapability
 {
     private const string Manage = "skycd.collections.manage";
     private const string Assign = "skycd.collections.assign";

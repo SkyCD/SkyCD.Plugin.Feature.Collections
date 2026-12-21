@@ -6,7 +6,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.Plugin.Feature.Collections.Capabilities;
 using SkyCD.Plugin.Feature.Collections.Exceptions;
-using SkyCD.SDK.Models;
+using SkyCD.SDK.Database.Catalog;
+using SkyCD.SDK.Database.Catalog.Items;
 
 namespace SkyCD.Plugin.Feature.Collections.Models;
 
