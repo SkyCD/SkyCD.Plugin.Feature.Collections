@@ -1,3 +1,4 @@
+using SkyCD.SDK.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,26 +27,36 @@ public sealed class CollectionsPlugin : IMenuPluginCapability, IModalPluginCapab
     private const string Assign = "skycd.collections.assign";
     private readonly ICatalogCollection catalogs;
     private readonly ITranslationService text;
+    private readonly IFileFormatService? fileFormats;
 
-    public CollectionsPlugin(ICatalogCollection catalogs, ITranslationService text)
+    public CollectionsPlugin(ICatalogCollection catalogs, ITranslationService text, IFileFormatService? fileFormats = null)
     {
         this.catalogs = catalogs;
         this.text = text;
+        this.fileFormats = fileFormats;
         text.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(CollectionsPlugin).Assembly, "SkyCD.Plugin.Feature.Collections.Translations."));
     }
 
     public ModalDescriptor Modal => new(Manage, text.Get("collections.manage"), 800, 590);
     public IDictionary<string, Type> ItemPropertyModels => new Dictionary<string, Type>();
     public IDictionary<string, Type> CatalogPropertyModels => new Dictionary<string, Type> { [CollectionStore.PropertyKey] = typeof(CollectionCatalogData) };
-    public IReadOnlyCollection<MenuContribution> MenuContributions =>
+    public IReadOnlyCollection<IPositionedMenuItem> MenuContributions => [CreateItem(Manage, text.Get("collections.manage"), "Tools", needsWritable: false)];
+    public IReadOnlyCollection<IPositionedMenuItem> ContextMenuContributions =>
     [
-        new(Manage, text.Get("collections.manage"), "Tools")
+        new PluginMenuItem("skycd.collections.menu", text.Get("collections.collections"))
+        {
+            Submenus = [CreateItem(Assign, text.Get("collections.assign"), needsWritable: true, needsSelection: true),
+                CreateItem(Manage, text.Get("collections.manage"), needsWritable: false)]
+        }
     ];
-    public IReadOnlyCollection<MenuContribution> ContextMenuContributions =>
-    [
-        new(Assign, text.Get("collections.assign"), text.Get("collections.collections"), RequiresWritableFormat: true) { CanExecute = context => context.Selection.Count > 0 },
-        new(Manage, text.Get("collections.manage"), text.Get("collections.collections"))
-    ];
+
+    private PluginMenuItem CreateItem(string id, string title, string location = "", bool needsWritable = false, bool needsSelection = false) =>
+        new(id, title, location)
+        {
+            Enabled = (_, selection) => Task.FromResult((!needsWritable || fileFormats?.DefaultWritingFormatId is not null) && (!needsSelection || selection.Count > 0)),
+            Run = (active, selection, token) => ExecuteAsync(id, active, selection, token)
+        };
+
     public IReadOnlyList<ToolbarContribution> Toolbars =>
         [new("skycd.collections", text.Get("collections.collections"), 65, [new(Manage, "ToolbarIcon.Collections")])];
 
@@ -60,14 +71,14 @@ public sealed class CollectionsPlugin : IMenuPluginCapability, IModalPluginCapab
             return new ModalOpenResult { Success = true };
         });
 
-    public async Task ExecuteMenuCommandAsync(string commandId, MenuCommandContext context, CancellationToken cancellationToken = default)
+    private async Task ExecuteAsync(string commandId, ICatalog activeCatalog, IReadOnlyCollection<CatalogItem> selectedItems, CancellationToken cancellationToken)
     {
         await Dispatcher.UIThread.InvokeAsync(async () =>
         {
             if (Owner is not { } owner) return;
-            using var catalog = catalogs.Active;
+            var catalog = activeCatalog;
             await ShowWindowAsync(owner, new CollectionStore(catalog), text.Get("collections.manage"),
-                context.Selection.Select(item => item.Id).ToArray(), null, cancellationToken);
+                selectedItems.Select(item => item.Id).ToArray(), null, cancellationToken);
         });
     }
 
