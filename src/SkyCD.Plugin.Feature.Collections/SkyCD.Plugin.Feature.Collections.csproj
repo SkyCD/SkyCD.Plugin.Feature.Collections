@@ -17,6 +17,7 @@
     <Description>Manage named static catalog collections and provide reusable collection management for feature plugins.</Description>
   </PropertyGroup>
   <ItemGroup>
+      <EmbeddedResource Include="Assets/icon.ico" LogicalName="SkyCD.Plugin.Icon.ico" />
     <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]" PrivateAssets="all" />
     <PackageReference Include="SkyCD.UI.Components" Version="[$(SkyCdUiComponentsVersion)]" PrivateAssets="all" />
     <PackageReference Include="SkyCD.UI.Localization" Version="[0.1.0-alpha.6]" PrivateAssets="all" />
